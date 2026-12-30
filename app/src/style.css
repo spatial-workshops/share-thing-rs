@@ -1,0 +1,101 @@
+/* @ink, @paper, and @highlight are replaced when this is loaded. */
+
+window, dialog, popover, tooltip {
+  font-family: Lexend;
+  font-size: 14px;
+}
+window.sharething, window.sharething.background {
+  background: @paper;
+  color: @ink;
+}
+window.sharething .bold { font-weight: 600; }
+.large { font-size: 18px; }
+.small { font-size: 12px; }
+.tiny { font-size: 11px; }
+.dim { opacity: 0.6; }
+
+window.sharething headerbar {
+  min-height: 38px;
+  padding: 0 6px;
+  background: @paper;
+  color: @ink;
+  border: none;
+  box-shadow: none;
+}
+window.sharething headerbar .title { font-weight: 600; }
+
+window.sharething headerbar menubutton > button { background: none; border: none; box-shadow: none; }
+flowboxchild { padding: 0; }
+
+.line { background: @ink; min-height: 2px; }
+
+/* Buttons */
+button.box, .box > button {
+  all: unset;
+  min-height: 28px;
+  padding: 0 14px;
+  border: 2px solid @ink;
+  background: @paper;
+  color: @ink;
+}
+button.box.square { padding: 0; min-width: 28px; }
+button.box.kind { min-height: 20px; padding: 0 5px; font-size: 11px; }
+button.box.remove { min-height: 18px; min-width: 18px; padding: 0; background: @ink; color: @paper; }
+button.box.filled, button.box:active { background: @ink; color: @paper; }
+button.box.filled:active { background: @paper; color: @ink; }
+button.box:hover, button.card:hover { border-color: @highlight; }
+button.box:focus-visible, button.card:focus-visible, button.link-button:focus-visible {
+  outline: 2px dashed @highlight;
+  outline-offset: 2px;
+}
+button.box:disabled { opacity: 0.3; }
+
+button.link-button {
+  all: unset;
+  color: @ink;
+  font-size: 11px;
+}
+button.link-button > label { text-decoration: underline; }
+button.link-button:hover > label { text-decoration-color: @highlight; }
+button.link-button:active, button.link-button:disabled { opacity: 0.5; }
+
+/* Text fields */
+entry.box, .field {
+  all: unset;
+  border: 2px solid @ink;
+  background: @paper;
+  color: @ink;
+  caret-color: @ink;
+}
+entry.box { min-height: 28px; padding: 0 10px; }
+entry.box > text > placeholder { color: @ink; opacity: 0.5; }
+.field textview, .field textview text { background: transparent; color: @ink; caret-color: @ink; }
+/* Otherwise a scroll bar that isn't there makes the field two lines high. */
+.field scrollbar, .field scrollbar slider { min-height: 0; }
+.field .placeholder { opacity: 0.5; }
+window.sharething selection { background: alpha(@highlight, 0.5); color: @ink; }
+
+/* Collaborators */
+.dot { min-width: 6px; min-height: 6px; border: 2px solid currentColor; border-radius: 50%; }
+.dot.online { background: currentColor; }
+
+/* Messages */
+button.card { all: unset; border: 2px solid @ink; background: @paper; color: @ink; }
+.play { min-width: 36px; min-height: 36px; border-radius: 50%; background: @ink; color: @paper; }
+window.sharething label link { color: @ink; text-decoration: underline; }
+window.sharething label link:hover { text-decoration-color: @highlight; }
+.floating { background: @paper; padding: 4px 0 4px 8px; }
+progressbar.box, progressbar.box > trough, progressbar.box > trough > progress { all: unset; }
+progressbar.box > trough { border: 2px solid @ink; min-height: 4px; min-width: 116px; }
+progressbar.box > trough > progress { background: @ink; min-height: 4px; }
+
+.drop-hint { background: alpha(@paper, 0.9); border: 6px solid @ink; font-size: 20px; font-weight: 600; }
+
+popover.menu > contents, popover.menu > arrow {
+  background: @paper;
+  color: @ink;
+  border: 2px solid @ink;
+  border-radius: 0;
+  box-shadow: none;
+}
+tooltip, tooltip.background { background: @ink; color: @paper; border-radius: 0; }

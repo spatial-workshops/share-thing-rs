@@ -10,4 +10,5 @@ repository.workspace = true
 gtk = { version = "0.11.5", package = "gtk4", features = ["v4_12"] }
 ksni = "0.4.0"
 sharething-core = { version = "0.1.0", path = "../core" }
-tokio = { version = "1.55.1", features = ["rt-multi-thread", "process", "time"] }
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "process", "time", "sync"] }
+tokio-util = "0.7.20"
