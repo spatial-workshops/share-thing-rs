@@ -313,7 +313,8 @@ impl Toolbar {
         // Includes the margins of the last time.
         let (_, width, ..) = self.widget.measure(gtk::Orientation::Horizontal, -1);
         let row = self.widget.parent().map_or(0, |row| row.width());
-        let is_beside = self.place == Place::File && row >= BESIDE + width - self.widget.margin_start() - self.widget.margin_end();
+        let is_beside =
+            self.place == Place::File && row >= BESIDE + width - self.widget.margin_start() - self.widget.margin_end();
         self.widget.set_halign(if is_beside { gtk::Align::Start } else { gtk::Align::End });
         self.widget.set_margin_start(if is_beside { BESIDE } else { 0 });
         self.widget.set_margin_end(if is_beside { 0 } else { 52 });

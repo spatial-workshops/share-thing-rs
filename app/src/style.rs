@@ -44,9 +44,7 @@ pub fn follow_system() {
     let show = move |is_dark: bool| {
         let (ink, paper) = if is_dark { ("#ffffff", "#000000") } else { ("#000000", "#ffffff") };
         settings.set_gtk_application_prefer_dark_theme(is_dark);
-        provider.load_from_string(
-            &CSS.replace("@ink", ink).replace("@paper", paper).replace("@highlight", HIGHLIGHT),
-        );
+        provider.load_from_string(&CSS.replace("@ink", ink).replace("@paper", paper).replace("@highlight", HIGHLIGHT));
     };
     show(false);
     glib::spawn_future_local(async move {

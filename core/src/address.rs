@@ -35,7 +35,9 @@ impl PeerAddress {
         };
         let port = match port {
             // `parse` would also take "+80".
-            Some(port) if port.bytes().all(|byte| byte.is_ascii_digit()) => port.parse().ok().filter(|port| *port > 0)?,
+            Some(port) if port.bytes().all(|byte| byte.is_ascii_digit()) => {
+                port.parse().ok().filter(|port| *port > 0)?
+            }
             Some(_) => return None,
             None => Self::DEFAULT_PORT,
         };
@@ -99,8 +101,21 @@ mod tests {
     #[test]
     fn rejects() {
         for text in [
-            "", " ", "my computer.local", "192.168.1", "192.168.1.300", "host:0", "host:70000", "host:abc", "host:+80",
-            "host:", "http://host", "a..b", "[fe80::1", "[host]:80", "1:2:3",
+            "",
+            " ",
+            "my computer.local",
+            "192.168.1",
+            "192.168.1.300",
+            "host:0",
+            "host:70000",
+            "host:abc",
+            "host:+80",
+            "host:",
+            "http://host",
+            "a..b",
+            "[fe80::1",
+            "[host]:80",
+            "1:2:3",
         ] {
             assert_eq!(PeerAddress::parse(text), None, "{text}");
         }

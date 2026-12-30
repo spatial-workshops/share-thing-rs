@@ -52,11 +52,8 @@ fn main() -> glib::ExitCode {
         return glib::ExitCode::from(2);
     };
     // A second copy with its own data must not hand over to the first.
-    let flags = if options.data_folder.is_some() {
-        gio::ApplicationFlags::NON_UNIQUE
-    } else {
-        gio::ApplicationFlags::empty()
-    };
+    let flags =
+        if options.data_folder.is_some() { gio::ApplicationFlags::NON_UNIQUE } else { gio::ApplicationFlags::empty() };
     let app = gtk::Application::builder().application_id(APP_ID).flags(flags).build();
     glib::set_application_name("ShareThing");
     app.connect_startup(move |app| {

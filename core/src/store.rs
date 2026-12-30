@@ -358,8 +358,14 @@ mod tests {
     #[test]
     fn makes_names_safe() {
         for (name, expected) in [
-            ("report.pdf", "report.pdf"), ("../../etc/passwd", "_.._etc_passwd"), ("..", "file"), ("", "file"),
-            (".bashrc", "bashrc"), ("a\0b\n", "a_b_"), ("été 1.txt", "été 1.txt"), ("a\u{202E}fdp.exe", "a_fdp.exe"),
+            ("report.pdf", "report.pdf"),
+            ("../../etc/passwd", "_.._etc_passwd"),
+            ("..", "file"),
+            ("", "file"),
+            (".bashrc", "bashrc"),
+            ("a\0b\n", "a_b_"),
+            ("été 1.txt", "été 1.txt"),
+            ("a\u{202E}fdp.exe", "a_fdp.exe"),
         ] {
             assert_eq!(safe_file_name(name), expected);
         }

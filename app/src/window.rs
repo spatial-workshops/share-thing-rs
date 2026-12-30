@@ -152,13 +152,13 @@ impl Rows for Source {
         let starts_group = previous.is_none_or(|previous| {
             previous.is_mine != message.is_mine || message.sent_at.seconds_since(previous.sent_at) > 300.0
         });
-        let edit = self.edit.as_ref().filter(|edit| {
-            message.is_mine && edit.contact == self.contact.id && edit.message == message.message_id()
-        });
+        let edit = self
+            .edit
+            .as_ref()
+            .filter(|edit| message.is_mine && edit.contact == self.contact.id && edit.message == message.message_id());
         RowModel {
             message: message.clone(),
-            author: starts_group
-                .then(|| if message.is_mine { &self.display_name } else { &self.contact.name }.clone()),
+            author: starts_group.then(|| if message.is_mine { &self.display_name } else { &self.contact.name }.clone()),
             file: self.node.file(message, self.contact.id),
             progress: self.node.progress(message.id),
             query: self.query.clone(),
@@ -356,14 +356,20 @@ impl Ui {
 
     fn build(self: &Rc<Self>) {
         let menu = gio::Menu::new();
-        for (label, action) in
-            [("Add Collaborator…", "app.add"), ("Filter Messages", "app.filter"), ("Settings…", "app.settings"), ("Quit", "app.quit")]
-        {
+        for (label, action) in [
+            ("Add Collaborator…", "app.add"),
+            ("Filter Messages", "app.filter"),
+            ("Settings…", "app.settings"),
+            ("Quit", "app.quit"),
+        ] {
             menu.append(Some(label), Some(action));
         }
         let header = gtk::HeaderBar::new();
-        let menu_button =
-            gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).tooltip_text("Menu").primary(true);
+        let menu_button = gtk::MenuButton::builder()
+            .icon_name("open-menu-symbolic")
+            .menu_model(&menu)
+            .tooltip_text("Menu")
+            .primary(true);
         header.pack_end(&menu_button.build());
         self.window.set_titlebar(Some(&header));
 
@@ -412,15 +418,10 @@ impl Ui {
         let act: Rc<dyn Fn(RowAction)> = Rc::new(self.callback(|this, action| this.act(action)));
         let runtime = self.runtime.clone();
         let moved = self.callback(|this, ()| this.latest.set_visible(this.list().is_far_from_end()));
-        let list = MessageList::new(
-            move |model| MessageRow::new(model, runtime.clone(), act.clone()),
-            move || moved(()),
-        );
-        let scroller = gtk::ScrolledWindow::builder()
-            .child(&list)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .vexpand(true)
-            .build();
+        let list =
+            MessageList::new(move |model| MessageRow::new(model, runtime.clone(), act.clone()), move || moved(()));
+        let scroller =
+            gtk::ScrolledWindow::builder().child(&list).hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build();
         let _ = self.list.set(list);
 
         let overlay = gtk::Overlay::builder().child(&scroller).build();
@@ -503,9 +504,12 @@ impl Ui {
                 Action::Cancel => {}
             }),
         );
-        for set_margin in
-            [gtk::Box::set_margin_top, gtk::Box::set_margin_bottom, gtk::Box::set_margin_start, gtk::Box::set_margin_end]
-        {
+        for set_margin in [
+            gtk::Box::set_margin_top,
+            gtk::Box::set_margin_bottom,
+            gtk::Box::set_margin_start,
+            gtk::Box::set_margin_end,
+        ] {
             set_margin(&composer.root, 12);
         }
         self.conversation.append(&composer.root);
@@ -1006,7 +1010,12 @@ impl Ui {
             let row = padded(gtk::Orientation::Horizontal);
             let text = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).hexpand(true).build();
             let label = |text: &str| {
-                gtk::Label::builder().label(text).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build()
+                gtk::Label::builder()
+                    .label(text)
+                    .xalign(0.0)
+                    .wrap(true)
+                    .wrap_mode(gtk::pango::WrapMode::WordChar)
+                    .build()
             };
             type Perform = Box<dyn Fn(&Rc<Ui>)>;
             let button = |label: &str, perform: Perform| {

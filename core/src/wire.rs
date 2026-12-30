@@ -137,9 +137,9 @@ impl Packet {
     pub fn decode(data: &[u8]) -> Result<Self, ShareError> {
         let packet = match data {
             [0, json @ ..] => serde_json::from_slice(json).ok().map(Packet::Frame),
-            [1, rest @ ..] => rest
-                .split_first_chunk::<16>()
-                .map(|(id, bytes)| Packet::Chunk(Id::from_bytes(*id), bytes.to_vec())),
+            [1, rest @ ..] => {
+                rest.split_first_chunk::<16>().map(|(id, bytes)| Packet::Chunk(Id::from_bytes(*id), bytes.to_vec()))
+            }
             _ => None,
         };
         packet.ok_or_else(|| ShareError::new("Received data this version doesn't understand."))
@@ -212,7 +212,11 @@ pub(crate) struct SecureChannel {
 impl SecureChannel {
     /// `mine` and `theirs` are the encoded hellos, exactly as they went over the wire.
     pub fn new(
-        role: Role, ephemeral: StaticSecret, their_ephemeral: &[u8], mine: &[u8], theirs: &[u8],
+        role: Role,
+        ephemeral: StaticSecret,
+        their_ephemeral: &[u8],
+        mine: &[u8],
+        theirs: &[u8],
     ) -> Result<Self, ShareError> {
         let damaged = || ShareError::new("Their identity could not be verified.");
         let mut hash = Sha256::new();
@@ -418,6 +422,8 @@ mod tests {
             panic!("not a chunk")
         };
         assert!(other == id && bytes == [1, 2]);
-        assert!(Packet::decode(&[1, 2, 3]).is_err() && Packet::decode(&[]).is_err() && Packet::decode(b"\0{}").is_err());
+        assert!(
+            Packet::decode(&[1, 2, 3]).is_err() && Packet::decode(&[]).is_err() && Packet::decode(b"\0{}").is_err()
+        );
     }
 }

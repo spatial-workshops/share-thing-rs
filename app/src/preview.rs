@@ -140,11 +140,14 @@ pub fn card(card: Card, runtime: &Handle) -> gtk::Box {
     root.append(&picture);
 
     let caption = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    for set_margin in [gtk::Box::set_margin_top, gtk::Box::set_margin_bottom, gtk::Box::set_margin_start, gtk::Box::set_margin_end] {
+    for set_margin in
+        [gtk::Box::set_margin_top, gtk::Box::set_margin_bottom, gtk::Box::set_margin_start, gtk::Box::set_margin_end]
+    {
         set_margin(&caption, 8);
     }
     let is_folder = card.path.is_some_and(|path| path.is_dir());
-    let content_type = if is_folder { "inode/directory".into() } else { gio::content_type_guess(Some(card.name), None::<&[u8]>).0 };
+    let content_type =
+        if is_folder { "inode/directory".into() } else { gio::content_type_guess(Some(card.name), None::<&[u8]>).0 };
     let icon = gtk::Image::from_gicon(&gio::content_type_get_icon(&content_type));
     icon.set_pixel_size(32);
     caption.append(&icon);
@@ -202,7 +205,9 @@ pub fn card(card: Card, runtime: &Handle) -> gtk::Box {
         picture.append(&line());
     };
     // Start with the right size when scrolling back to a message.
-    if card.is_cached && let Some(known) = cached(&path) {
+    if card.is_cached
+        && let Some(known) = cached(&path)
+    {
         show(known);
         return root;
     }

@@ -69,8 +69,19 @@ fn extension(name: &str) -> &str {
 
 impl ContentKind {
     pub const ALL: [ContentKind; 13] = [
-        Self::NoAttachment, Self::Image, Self::Gif, Self::Movie, Self::Audio, Self::Pdf, Self::Document, Self::Code,
-        Self::Markdown, Self::Plaintext, Self::Link, Self::Archive, Self::Binary,
+        Self::NoAttachment,
+        Self::Image,
+        Self::Gif,
+        Self::Movie,
+        Self::Audio,
+        Self::Pdf,
+        Self::Document,
+        Self::Code,
+        Self::Markdown,
+        Self::Plaintext,
+        Self::Link,
+        Self::Archive,
+        Self::Binary,
     ];
 
     /// What a file's name says about its content. A GIF is also an image. None if the name says nothing.
@@ -80,7 +91,8 @@ impl ContentKind {
         if extension.is_empty() {
             return CODE_FILE_NAMES.split(' ').any(|known| known == name).then_some(&[Self::Code]);
         }
-        let (kind, _) = EXTENSIONS.iter().find(|(_, known)| known.split_whitespace().any(|known| known == extension))?;
+        let (kind, _) =
+            EXTENSIONS.iter().find(|(_, known)| known.split_whitespace().any(|known| known == extension))?;
         Some(match kind {
             Self::Gif => &[Self::Image, Self::Gif],
             Self::Image => &[Self::Image],
@@ -131,7 +143,9 @@ impl MessageFilter {
     ///
     /// `file` tells where a message's file is, to tell text from binary if its name doesn't.
     pub(crate) fn matches(
-        &self, messages: &[Arc<ChatMessage>], file: impl Fn(&ChatMessage) -> Option<PathBuf>,
+        &self,
+        messages: &[Arc<ChatMessage>],
+        file: impl Fn(&ChatMessage) -> Option<PathBuf>,
         is_cancelled: impl Fn() -> bool,
     ) -> Option<Vec<usize>> {
         let query = fold(self.query());
@@ -247,7 +261,9 @@ pub fn find_links(text: &str) -> Vec<FoundLink> {
             let found = link.as_str();
             let url = match (link.kind(), found.split_once("://")) {
                 (LinkKind::Email, _) => format!("mailto:{found}"),
-                (_, Some((scheme, _))) if ["http", "https"].contains(&scheme.to_lowercase().as_str()) => found.to_owned(),
+                (_, Some((scheme, _))) if ["http", "https"].contains(&scheme.to_lowercase().as_str()) => {
+                    found.to_owned()
+                }
                 (_, None) => {
                     let host = found.split(['/', '?', '#', ':']).next()?.to_lowercase();
                     let domain = host.rsplit('.').next()?;
@@ -332,12 +348,25 @@ mod tests {
     #[test]
     fn knows_kinds_of_files() {
         for (name, expected) in [
-            ("a.png", Some(&[Image][..])), ("a.HEIC", Some(&[Image])), ("a.svg", Some(&[Image])),
-            ("a.gif", Some(&[Image, Gif])), ("a.pdf", Some(&[Pdf])), ("a.mov", Some(&[Movie])),
-            ("a.mkv", Some(&[Movie])), ("a.mp3", Some(&[Audio])), ("a.ts", Some(&[Code])), ("a.py", Some(&[Code])),
-            ("a.json", Some(&[Code])), ("Makefile", Some(&[Code])), ("a.md", Some(&[Markdown])),
-            ("a.txt", Some(&[Plaintext])), ("a.docx", Some(&[Document])), ("a.csv", Some(&[Document])),
-            ("a.zip", Some(&[Archive])), ("a.unknown", None), ("LICENSE", None),
+            ("a.png", Some(&[Image][..])),
+            ("a.HEIC", Some(&[Image])),
+            ("a.svg", Some(&[Image])),
+            ("a.gif", Some(&[Image, Gif])),
+            ("a.pdf", Some(&[Pdf])),
+            ("a.mov", Some(&[Movie])),
+            ("a.mkv", Some(&[Movie])),
+            ("a.mp3", Some(&[Audio])),
+            ("a.ts", Some(&[Code])),
+            ("a.py", Some(&[Code])),
+            ("a.json", Some(&[Code])),
+            ("Makefile", Some(&[Code])),
+            ("a.md", Some(&[Markdown])),
+            ("a.txt", Some(&[Plaintext])),
+            ("a.docx", Some(&[Document])),
+            ("a.csv", Some(&[Document])),
+            ("a.zip", Some(&[Archive])),
+            ("a.unknown", None),
+            ("LICENSE", None),
         ] {
             assert_eq!(ContentKind::of_file(name), expected, "{name}");
         }
@@ -360,8 +389,13 @@ mod tests {
     #[test]
     fn finds_web_addresses() {
         for (content, expected) in [
-            ("See https://example.com.", true), ("example.com/a is up", true), ("Done. Next one: lunch", false),
-            ("Write to me@example.com", false), ("v1.2", false), ("open main.rs", false), ("ftp://example.com", false),
+            ("See https://example.com.", true),
+            ("example.com/a is up", true),
+            ("Done. Next one: lunch", false),
+            ("Write to me@example.com", false),
+            ("v1.2", false),
+            ("open main.rs", false),
+            ("ftp://example.com", false),
         ] {
             assert_eq!(matches(filter("", &[Link]), &[text(content)]).len(), expected as usize, "{content}");
         }

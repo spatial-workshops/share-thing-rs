@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ShareThing
+GenericName=Local Chat
+Comment=Share messages and files with people on the same local network
+Exec=sharething
+Icon=com.spatial_workshops.ShareThing
+Terminal=false
+Categories=Network;InstantMessaging;GTK;
+Keywords=chat;message;file;share;transfer;LAN;
+StartupNotify=true
+StartupWMClass=com.spatial_workshops.ShareThing
+X-GNOME-UsesNotifications=true

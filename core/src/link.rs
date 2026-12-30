@@ -120,7 +120,11 @@ impl Link {
 
     /// Sends a file's contents. Other frames can go out between its chunks.
     pub async fn send_file(
-        &self, id: Id, path: &Path, cancelled: &CancellationToken, progress: impl Fn(f64),
+        &self,
+        id: Id,
+        path: &Path,
+        cancelled: &CancellationToken,
+        progress: impl Fn(f64),
     ) -> Result<(), SendFileError> {
         let unreadable = |_| SendFileError::Unreadable;
         let mut file = tokio::fs::File::open(path).await.map_err(unreadable)?;
@@ -169,7 +173,10 @@ pub(crate) struct OpenLink {
 
 /// Connects to an address and agrees on encryption.
 pub(crate) async fn dial(
-    address: &PeerAddress, profile: Profile, closed: CancellationToken, limit: Duration,
+    address: &PeerAddress,
+    profile: Profile,
+    closed: CancellationToken,
+    limit: Duration,
 ) -> Result<OpenLink, LinkError> {
     let dialed = async {
         let stream = connect(address).await?;
@@ -183,7 +190,10 @@ pub(crate) async fn dial(
 
 /// Agrees on encryption with someone who connected to us.
 pub(crate) async fn answer(
-    stream: TcpStream, profile: Profile, closed: CancellationToken, limit: Duration,
+    stream: TcpStream,
+    profile: Profile,
+    closed: CancellationToken,
+    limit: Duration,
 ) -> Result<OpenLink, LinkError> {
     tokio::select! {
         result = timeout(limit, handshake(stream, Role::Listener, profile, closed.clone())) =>
@@ -220,7 +230,10 @@ async fn connect(address: &PeerAddress) -> std::io::Result<TcpStream> {
 }
 
 async fn handshake(
-    stream: TcpStream, role: Role, profile: Profile, closed: CancellationToken,
+    stream: TcpStream,
+    role: Role,
+    profile: Profile,
+    closed: CancellationToken,
 ) -> Result<OpenLink, LinkError> {
     static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
@@ -302,8 +315,11 @@ fn interface_name(_: u32) -> Option<String> {
 
 /// Sends what is queued until the link closes. Frames go before chunks of files.
 async fn send(
-    mut writer: OwnedWriteHalf, mut sealer: Sealer, mut frames: mpsc::UnboundedReceiver<Frame>,
-    mut files: mpsc::Receiver<Packet>, closed: CancellationToken,
+    mut writer: OwnedWriteHalf,
+    mut sealer: Sealer,
+    mut frames: mpsc::UnboundedReceiver<Frame>,
+    mut files: mpsc::Receiver<Packet>,
+    closed: CancellationToken,
 ) {
     let sending = async {
         loop {

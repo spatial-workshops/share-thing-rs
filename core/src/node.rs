@@ -135,7 +135,11 @@ impl Node {
 
     /// `port` overrides the saved port. 0 picks any free one. `runtime` runs everything that takes time.
     pub fn open(
-        folder: &Path, default_name: &str, port: Option<u16>, timing: Timing, runtime: Handle,
+        folder: &Path,
+        default_name: &str,
+        port: Option<u16>,
+        timing: Timing,
+        runtime: Handle,
     ) -> Result<(Self, mpsc::UnboundedReceiver<Event>), ShareError> {
         let store = Store::open(folder)?;
         let identity = Arc::new(store.load_identity()?);
@@ -292,15 +296,18 @@ impl Node {
     /// The positions in `messages` of those that match a filter. Searches in the background, until the token
     /// is cancelled.
     pub async fn search(
-        &self, filter: MessageFilter, messages: Messages, contact: Id, cancelled: CancellationToken,
+        &self,
+        filter: MessageFilter,
+        messages: Messages,
+        contact: Id,
+        cancelled: CancellationToken,
     ) -> Option<Vec<usize>> {
         let (store, runtime) = {
             let core = self.read();
             (core.store.clone(), core.runtime.clone())
         };
-        let search = move || {
-            filter.matches(&messages, |message| store.file_of(message, contact), || cancelled.is_cancelled())
-        };
+        let search =
+            move || filter.matches(&messages, |message| store.file_of(message, contact), || cancelled.is_cancelled());
         runtime.spawn_blocking(search).await.ok()?
     }
 
@@ -466,7 +473,8 @@ impl Node {
     pub async fn send_file(&self, source: &Path, contact: Id, message: Option<Id>) -> Result<(), ShareError> {
         let (id, info) = self.import_file(source, contact).await?;
         self.change(|core| {
-            if message.is_some_and(|message| core.deleted_messages.contains(&message)) || core.contact(contact).is_none()
+            if message.is_some_and(|message| core.deleted_messages.contains(&message))
+                || core.contact(contact).is_none()
             {
                 let _ = core.store.delete_file(contact, id);
             } else {
@@ -511,7 +519,12 @@ impl Node {
     /// The text can be empty if there are files. `removed` has the IDs of files to delete from the message, and
     /// `added` the files to add to it. Changes nothing if it fails.
     pub async fn edit_message(
-        &self, message: Id, contact: Id, text: &str, removed: &HashSet<Id>, added: &[PathBuf],
+        &self,
+        message: Id,
+        contact: Id,
+        text: &str,
+        removed: &HashSet<Id>,
+        added: &[PathBuf],
     ) -> Result<(), ShareError> {
         let text = text.trim();
         check_length(text)?;
@@ -996,7 +1009,12 @@ impl Core {
     }
 
     fn edit(
-        &mut self, message: Id, contact: Id, text: &str, removed: &HashSet<Id>, files: &[(Id, FileInfo)],
+        &mut self,
+        message: Id,
+        contact: Id,
+        text: &str,
+        removed: &HashSet<Id>,
+        files: &[(Id, FileInfo)],
     ) -> Result<(), ShareError> {
         let old = self.parts(message, contact);
         let (Some(first), Some(last)) = (old.first(), old.last()) else {

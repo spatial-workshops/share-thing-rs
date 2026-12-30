@@ -280,10 +280,8 @@ async fn delivers_after_both_sides_restart() {
 
     let ada = peer("Ada", &folder_a, 0);
     let ben = peer("Ben", &folder_b, port);
-    eventually("the rest", || {
-        ben.messages(to_ada).len() == 3 && is_settled(&ben, to_ada) && is_settled(&ada, to_ben)
-    })
-    .await;
+    eventually("the rest", || ben.messages(to_ada).len() == 3 && is_settled(&ben, to_ada) && is_settled(&ada, to_ben))
+        .await;
     assert_eq!(texts(&ben, to_ada), ["first", "second", "file:note.txt"]);
     assert_eq!(texts(&ada, to_ben), texts(&ben, to_ada));
 }
@@ -375,10 +373,8 @@ async fn edits_many_times_while_messages_are_on_their_way() {
             pair.ada.delete_message(dropped, to_ben);
         }
     }
-    eventually("the last version", || {
-        texts(&pair.ben, to_ada) == ["version 20", "file:big.bin"] && pair.is_settled()
-    })
-    .await;
+    eventually("the last version", || texts(&pair.ben, to_ada) == ["version 20", "file:big.bin"] && pair.is_settled())
+        .await;
     assert_eq!(fs::metadata(stored("big.bin", &pair.ben, to_ada)).unwrap().len(), 20_000_000);
 }
 
@@ -470,10 +466,7 @@ async fn echoes_messages_and_files_when_adding_yourself() {
     // Edits and deletions reach the echo too.
     let sent = ada.messages(me).iter().rfind(|message| message.is_mine).unwrap().message_id();
     ada.edit_message(sent, me, "three", &HashSet::new(), &[file]).await.unwrap();
-    eventually("the edited echo", || {
-        texts(&ada, me)[4..] == ["three", "file:big.bin", "three", "file:big.bin"]
-    })
-    .await;
+    eventually("the edited echo", || texts(&ada, me)[4..] == ["three", "file:big.bin", "three", "file:big.bin"]).await;
     ada.delete_message(sent, me);
     eventually("the echo to go", || ada.messages(me).len() == 4).await;
 }

@@ -105,7 +105,11 @@ impl Dialog {
 
 /// Asks before something that can't be undone.
 pub fn confirm(
-    parent: &gtk::ApplicationWindow, title: &str, explanation: &str, action: &str, perform: impl Fn() + 'static,
+    parent: &gtk::ApplicationWindow,
+    title: &str,
+    explanation: &str,
+    action: &str,
+    perform: impl Fn() + 'static,
 ) {
     let dialog = Dialog::new(parent, title, action);
     dialog.text(explanation);
@@ -114,7 +118,10 @@ pub fn confirm(
 
 /// Adds a collaborator, or edits one. `added` is called with a new one.
 pub fn edit_contact(
-    parent: &gtk::ApplicationWindow, node: &Node, contact: Option<Contact>, added: impl Fn(Id) + 'static,
+    parent: &gtk::ApplicationWindow,
+    node: &Node,
+    contact: Option<Contact>,
+    added: impl Fn(Id) + 'static,
 ) {
     let is_new = contact.is_none();
     let dialog = Dialog::new(
@@ -122,8 +129,7 @@ pub fn edit_contact(
         if is_new { "Add a collaborator" } else { "Edit collaborator" },
         if is_new { "Add" } else { "Save" },
     );
-    let (old_name, old_address) =
-        contact.as_ref().map(|c| (c.name.clone(), c.address.to_string())).unwrap_or_default();
+    let (old_name, old_address) = contact.as_ref().map(|c| (c.name.clone(), c.address.to_string())).unwrap_or_default();
 
     let nearby = gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -200,10 +206,7 @@ pub fn edit_contact(
         Rc::new(move || {
             let is_valid = PeerAddress::parse(&address.text()).is_some();
             hint.set_label(&if address.text().is_empty() || is_valid {
-                format!(
-                    "Port {} is used unless you add another, like 192.168.1.20:8888.",
-                    PeerAddress::DEFAULT_PORT
-                )
+                format!("Port {} is used unless you add another, like 192.168.1.20:8888.", PeerAddress::DEFAULT_PORT)
             } else {
                 "Enter a hostname or an IP address.".to_owned()
             });

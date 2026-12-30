@@ -35,26 +35,47 @@ trait Server {
     fn get_host_name_fqdn(&self) -> zbus::Result<String>;
     fn entry_group_new(&self) -> zbus::Result<OwnedObjectPath>;
     fn service_browser_new(
-        &self, interface: i32, protocol: i32, service: &str, domain: &str, flags: u32,
+        &self,
+        interface: i32,
+        protocol: i32,
+        service: &str,
+        domain: &str,
+        flags: u32,
     ) -> zbus::Result<OwnedObjectPath>;
     fn resolve_host_name(
-        &self, interface: i32, protocol: i32, name: &str, address_protocol: i32, flags: u32,
+        &self,
+        interface: i32,
+        protocol: i32,
+        name: &str,
+        address_protocol: i32,
+        flags: u32,
     ) -> zbus::Result<(i32, i32, String, i32, String, u32)>;
     #[allow(clippy::type_complexity)]
     fn resolve_service(
-        &self, interface: i32, protocol: i32, name: &str, service: &str, domain: &str, address_protocol: i32,
+        &self,
+        interface: i32,
+        protocol: i32,
+        name: &str,
+        service: &str,
+        domain: &str,
+        address_protocol: i32,
         flags: u32,
     ) -> zbus::Result<(i32, i32, String, String, String, String, i32, String, u16, Vec<Vec<u8>>, u32)>;
 }
 
-#[zbus::proxy(
-    interface = "org.freedesktop.Avahi.EntryGroup",
-    default_service = "org.freedesktop.Avahi"
-)]
+#[zbus::proxy(interface = "org.freedesktop.Avahi.EntryGroup", default_service = "org.freedesktop.Avahi")]
 trait EntryGroup {
     fn add_service(
-        &self, interface: i32, protocol: i32, flags: u32, name: &str, service: &str, domain: &str, host: &str,
-        port: u16, text: &[&[u8]],
+        &self,
+        interface: i32,
+        protocol: i32,
+        flags: u32,
+        name: &str,
+        service: &str,
+        domain: &str,
+        host: &str,
+        port: u16,
+        text: &[&[u8]],
     ) -> zbus::Result<()>;
     fn commit(&self) -> zbus::Result<()>;
     fn reset(&self) -> zbus::Result<()>;
