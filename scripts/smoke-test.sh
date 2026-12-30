@@ -4,7 +4,7 @@
 #
 # Usage: scripts/smoke-test.sh APP FOLDER_FOR_SCREENSHOTS
 #
-# Needs Xvfb, openbox, xdotool, xclip, ImageMagick, poppler-utils, dbus-daemon, and Python with dbus and gi.
+# Needs Xvfb, openbox, xdotool, xclip, ImageMagick 6 or later, poppler-utils, dbus-daemon, and Python with dbus and gi.
 set -euo pipefail
 app=$(realpath "${1:?Usage: scripts/smoke-test.sh APP FOLDER_FOR_SCREENSHOTS}")
 mkdir -p "${2:?Usage: scripts/smoke-test.sh APP FOLDER_FOR_SCREENSHOTS}"
@@ -127,5 +127,9 @@ wait_for "closes again" no_window
 touch "$work/desktop/click-icon"
 wait_for "opens from its icon in the panel" window
 
-if grep -E "CRITICAL|WARNING|panicked" "$work/app.log"; then fail "runs without warnings"; fi
+# The fake desktop has only the parts of the portal that ShareThing uses, and GTK's image loaders warn that they
+# can't use their sandbox in a container.
+if grep -E "CRITICAL|WARNING|panicked" "$work/app.log" | grep -vE "Cannot get portal|Glycin running without sandbox"; then
+  fail "runs without warnings"
+fi
 echo "Everything works."

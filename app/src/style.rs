@@ -43,7 +43,12 @@ pub fn follow_system() {
     settings.set_gtk_theme_name(Some("Default"));
     let show = move |is_dark: bool| {
         let (ink, paper) = if is_dark { ("#ffffff", "#000000") } else { ("#000000", "#ffffff") };
-        settings.set_gtk_application_prefer_dark_theme(is_dark);
+        // GTK 4.20 replaced the setting.
+        if settings.find_property("gtk-interface-color-scheme").is_some() {
+            settings.set_property_from_str("gtk-interface-color-scheme", if is_dark { "dark" } else { "light" });
+        } else {
+            settings.set_gtk_application_prefer_dark_theme(is_dark);
+        }
         provider.load_from_string(&CSS.replace("@ink", ink).replace("@paper", paper).replace("@highlight", HIGHLIGHT));
     };
     show(false);
