@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.spatial_workshops.ShareThing</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>ShareThing</name>
+  <summary>Share messages and files on the local network</summary>
+  <developer id="com.spatial_workshops"><name>Spatial Workshops</name></developer>
+  <description>
+    <p>Send messages and files to people on the same local network. Computers connect to each other directly, with no server or account. Works together with ShareThing for macOS.</p>
+  </description>
+  <launchable type="desktop-id">com.spatial_workshops.ShareThing.desktop</launchable>
+  <url type="homepage">https://github.com/spatial-workshops/share-thing-rs</url>
+  <content_rating type="oars-1.1"><content_attribute id="social-chat">intense</content_attribute></content_rating>
+</component>

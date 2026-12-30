@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["core", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# What gtk4 needs. Fedora updates Rust in every supported release.
+rust-version = "1.92"
+repository = "https://github.com/spatial-workshops/share-thing-rs"
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"
