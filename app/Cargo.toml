@@ -1,0 +1,13 @@
+[package]
+name = "sharething"
+description = "Share messages and files with people on the same local network"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+gtk = { version = "0.11.5", package = "gtk4", features = ["v4_12"] }
+ksni = "0.4.0"
+sharething-core = { version = "0.1.0", path = "../core" }
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "process", "time"] }
