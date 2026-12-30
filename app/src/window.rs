@@ -266,7 +266,7 @@ impl Ui {
                 .title("ShareThing")
                 .icon_name(crate::APP_ID)
                 .css_classes(["sharething"])
-                .default_width(800)
+                .default_width(820)
                 .default_height(680)
                 .width_request(420)
                 .height_request(400)

@@ -246,7 +246,7 @@ impl Composer {
                     this.focus();
                 }
             });
-            let overlay = gtk::Overlay::builder().child(&frame).valign(gtk::Align::End).build();
+            let overlay = gtk::Overlay::builder().child(&frame).valign(gtk::Align::End).hexpand(false).build();
             overlay.add_overlay(&remove);
             self.files.append(&overlay);
         }

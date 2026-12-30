@@ -52,7 +52,7 @@ type Act = Rc<dyn Fn(RowAction)>;
 pub struct MessageRow {
     root: gtk::Overlay,
     model: RefCell<RowModel>,
-    toolbar: Rc<RefCell<Option<gtk::Widget>>>,
+    toolbar: Rc<RefCell<Option<Toolbar>>>,
     is_hovering: Rc<Cell<bool>>,
     progress: RefCell<Option<gtk::ProgressBar>>,
     act: Act,
@@ -62,7 +62,7 @@ pub struct MessageRow {
 impl MessageRow {
     pub fn new(model: RowModel, runtime: Handle, act: Act) -> Self {
         let root = gtk::Overlay::new();
-        let toolbar: Rc<RefCell<Option<gtk::Widget>>> = Rc::default();
+        let toolbar: Rc<RefCell<Option<Toolbar>>> = Rc::default();
         let is_hovering = Rc::new(Cell::new(false));
         let hover = gtk::EventControllerMotion::new();
         hover.connect_contains_pointer_notify(glib::clone!(
@@ -73,7 +73,7 @@ impl MessageRow {
             move |hover| {
                 is_hovering.set(hover.contains_pointer());
                 if let Some(toolbar) = &*toolbar.borrow() {
-                    show_toolbar(toolbar, hover.contains_pointer());
+                    toolbar.show(hover.contains_pointer());
                 }
             }
         ));
@@ -108,9 +108,9 @@ impl MessageRow {
         let model = self.model.borrow().clone();
         let message = &model.message;
         if let Some(old) = self.toolbar.take()
-            && old.parent().as_ref() == Some(self.root.upcast_ref())
+            && old.place != Place::Heading
         {
-            self.root.remove_overlay(&old);
+            self.root.remove_overlay(&old.widget);
         }
         self.progress.take();
         self.root.set_child(None::<&gtk::Widget>);
@@ -139,7 +139,7 @@ impl MessageRow {
             if has_toolbar {
                 let toolbar = self.new_toolbar(&model);
                 heading.append(&toolbar);
-                self.toolbar.replace(Some(toolbar.upcast()));
+                self.toolbar.replace(Some(Toolbar { widget: toolbar, place: Place::Heading }));
             }
             content.append(&heading);
         } else if has_toolbar {
@@ -147,25 +147,13 @@ impl MessageRow {
             let toolbar = gtk::Box::builder().spacing(8).css_classes(["floating"]).valign(gtk::Align::Start).build();
             toolbar.append(&small(&format::time(message.sent_at), true));
             toolbar.append(&self.new_toolbar(&model));
-            let (_, width, ..) = toolbar.measure(gtk::Orientation::Horizontal, -1);
-            toolbar.set_halign(gtk::Align::End);
-            toolbar.set_margin_end(52);
-            if matches!(message.body, MessageBody::File { .. }) {
-                // Beside the file, or over its corner in a narrow window.
-                let root = self.root.downgrade();
-                let beside = 16 + CARD_WIDTH + 4;
-                toolbar.connect_map(move |toolbar| {
-                    let fits = root.upgrade().is_some_and(|root| root.width() >= beside + width);
-                    toolbar.set_halign(if fits { gtk::Align::Start } else { gtk::Align::End });
-                    toolbar.set_margin_start(if fits { beside } else { 0 });
-                    toolbar.set_margin_end(if fits { 0 } else { 52 });
-                });
-            }
+            let is_file = matches!(message.body, MessageBody::File { .. });
+            let place = if is_file { Place::File } else { Place::Text };
             self.root.add_overlay(&toolbar);
-            self.toolbar.replace(Some(toolbar.upcast()));
+            self.toolbar.replace(Some(Toolbar { widget: toolbar, place }));
         }
         if let Some(toolbar) = &*self.toolbar.borrow() {
-            show_toolbar(toolbar, self.is_hovering.get());
+            toolbar.show(self.is_hovering.get());
         }
 
         if let Some(editor) = &model.editor {
@@ -298,15 +286,38 @@ impl MessageRow {
     }
 }
 
-/// Without changing the size of anything.
-fn show_toolbar(toolbar: &gtk::Widget, is_shown: bool) {
-    let is_floating = toolbar.has_css_class("floating");
-    toolbar.set_opacity(match (is_shown, is_floating) {
-        (false, _) => 0.0,
-        (true, true) => 1.0,
-        (true, false) => 0.6,
-    });
-    toolbar.set_can_target(is_shown);
+#[derive(PartialEq)]
+enum Place {
+    Heading,
+    Text,
+    File,
+}
+
+/// "Edit" and "Delete", which show while the pointer is over the row.
+struct Toolbar {
+    widget: gtk::Box,
+    place: Place,
+}
+
+impl Toolbar {
+    /// Without changing the size of anything.
+    fn show(&self, is_shown: bool) {
+        let full = if self.place == Place::Heading { 0.6 } else { 1.0 };
+        self.widget.set_opacity(if is_shown { full } else { 0.0 });
+        self.widget.set_can_target(is_shown);
+        if self.place == Place::Heading {
+            return;
+        }
+        // Beside a file, or over its corner in a narrow window.
+        const BESIDE: i32 = 16 + CARD_WIDTH + 4;
+        // Includes the margins of the last time.
+        let (_, width, ..) = self.widget.measure(gtk::Orientation::Horizontal, -1);
+        let row = self.widget.parent().map_or(0, |row| row.width());
+        let is_beside = self.place == Place::File && row >= BESIDE + width - self.widget.margin_start() - self.widget.margin_end();
+        self.widget.set_halign(if is_beside { gtk::Align::Start } else { gtk::Align::End });
+        self.widget.set_margin_start(if is_beside { BESIDE } else { 0 });
+        self.widget.set_margin_end(if is_beside { 0 } else { 52 });
+    }
 }
 
 pub fn pointing_hand() -> gdk::Cursor {
