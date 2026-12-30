@@ -42,9 +42,6 @@ jobs:
       - run: scripts/build-rpm.sh
       - run: dnf install -y ./dist/*.rpm
       - run: scripts/smoke-test.sh /usr/bin/sharething screenshots
-      - name: Show the screenshots in the log
-        if: always()
-        run: magick montage screenshots/*.png -tile 2x -geometry +4+4 -colors 16 png:- | base64 -w 200 | sed 's/^/SHOT /'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
