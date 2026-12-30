@@ -471,6 +471,16 @@ async fn echoes_messages_and_files_when_adding_yourself() {
     eventually("the echo to go", || ada.messages(me).len() == 4).await;
 }
 
+/// With only this thread, the old listener's task can't end in between.
+#[tokio::test]
+async fn releases_its_port_at_once() {
+    let folder = tempfile::tempdir().unwrap();
+    let port = peer("Ada", folder.path(), 0).listening_port().unwrap();
+    for _ in 0..3 {
+        drop(peer("Ada", folder.path(), port));
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn reports_a_port_in_use() {
     let folder = tempfile::tempdir().unwrap();

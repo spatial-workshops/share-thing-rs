@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-use socket2::{Domain, Protocol, Socket, Type};
+use socket2::{Domain, Protocol, SockRef, Socket, Type};
 use tokio::{net::TcpListener, runtime::Handle, sync::mpsc, sync::watch};
 use tokio_util::sync::CancellationToken;
 
@@ -115,7 +115,7 @@ struct Core {
 
     /// Set while the node is running.
     running: Option<CancellationToken>,
-    listener: Option<CancellationToken>,
+    listener: Option<Listening>,
     ticks: u64,
     attempts: u64,
     handshakes: usize,
@@ -348,8 +348,9 @@ impl Node {
 
     pub fn stop(&self) {
         self.change(|core| {
-            for token in [core.running.take(), core.listener.take()].into_iter().flatten() {
-                token.cancel();
+            core.listener = None;
+            if let Some(running) = core.running.take() {
+                running.cancel();
             }
             core.listening_port.send_replace(None);
             for (_, attempt) in core.dialing.values().filter_map(|dialing| dialing.attempt.as_ref()) {
@@ -607,14 +608,16 @@ impl Core {
     }
 
     fn start_listening(&mut self) {
-        if let Some(listener) = self.listener.take() {
-            listener.cancel();
-        }
+        self.listener = None;
         self.listener_problem = None;
         self.listening_port.send_replace(None);
         let _runtime = self.runtime.enter();
-        let (listener, port) = match listen(self.port).and_then(|l| l.local_addr().map(|address| (l, address.port()))) {
-            Ok(listener) => listener,
+        let opened = listen(self.port).and_then(|listener| {
+            let (port, socket) = (listener.local_addr()?.port(), SockRef::from(&listener).try_clone()?);
+            Ok((listener, port, socket))
+        });
+        let (listener, port, socket) = match opened {
+            Ok(opened) => opened,
             Err(error) => {
                 self.listener_problem = Some(if error.kind() == std::io::ErrorKind::AddrInUse {
                     format!("Port {} is already used by another app. Choose another port in Settings.", self.port)
@@ -626,7 +629,7 @@ impl Core {
         };
         self.listening_port.send_replace(Some(port));
         let stopped = CancellationToken::new();
-        self.listener = Some(stopped.clone());
+        self.listener = Some(Listening { stopped: stopped.clone(), socket });
         let me = self.me.clone();
         self.runtime.spawn(stopped.run_until_cancelled_owned(async move {
             loop {
@@ -859,6 +862,20 @@ impl Core {
             self.notice = Some(format!("ShareThing couldn't save to disk: {error}"));
         }
         result.is_ok()
+    }
+}
+
+/// Accepts connections until this is dropped.
+struct Listening {
+    stopped: CancellationToken,
+    socket: Socket,
+}
+
+impl Drop for Listening {
+    fn drop(&mut self) {
+        self.stopped.cancel();
+        // The task takes a moment to end. This lets go of the port at once, so that it can be opened again.
+        let _ = self.socket.shutdown(std::net::Shutdown::Both);
     }
 }
 
